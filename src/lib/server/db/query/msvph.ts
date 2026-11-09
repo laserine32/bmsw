@@ -93,6 +93,7 @@ export const getTagMsvphSearchPagin = async (search: string, page: number = 1) =
 				description: msvph.description,
 				type: msvph.type,
 				imageUrl: msvph.imageUrl,
+				image: msvph.image,
 				date: msvph.date
 			})
 			.from(msvph)
@@ -124,6 +125,7 @@ export const getRandomMsvph = async () => {
 				description: msvph.description,
 				type: msvph.type,
 				imageUrl: msvph.imageUrl,
+				image: msvph.image,
 				date: msvph.date
 			})
 			.from(msvph)

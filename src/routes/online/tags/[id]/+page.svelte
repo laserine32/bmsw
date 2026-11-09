@@ -1,6 +1,7 @@
 <script lang="ts">
 	import BookmarkCard from '$lib/components/bookmark-card.svelte';
 	import OnlineSiteFilter from '$lib/components/online-site-filter.svelte';
+	import Pagination from '$lib/components/paginations/pagination.svelte';
 	import SkeletonsMainPage from '$lib/components/skeletons/skeletons-main-page.svelte';
 	import type { PageProps } from './$types';
 
@@ -28,5 +29,10 @@
 {:catch error}
 	<div class="rounded-lg bg-red-100 p-4 text-red-700">
 		<p>Gagal memuat data Bookmarks: {error.message}</p>
+	</div>
+{/await}
+{#await data.streamed.totalPagePromise then totalPage}
+	<div class="my-28 flex justify-center">
+		<Pagination totalPages={totalPage} />
 	</div>
 {/await}

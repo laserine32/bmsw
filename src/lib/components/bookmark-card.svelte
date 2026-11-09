@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { BookmarkType } from '$lib/server/db/query/bookmark';
+	import { formatDateToLocal } from '$lib/utils';
 	import LazyImage from './lazy-image.svelte';
 
 	type PropsType = BookmarkType & {
@@ -7,6 +8,7 @@
 	};
 
 	let { data }: { data: PropsType } = $props();
+	let description = $derived(data.description?.replace(data.title!, ''));
 </script>
 
 <div
@@ -23,12 +25,13 @@
 		>
 			<div class="h-full w-full">
 				<LazyImage
-					alt={data.siteName ?? ``}
+					alt={`${data.siteName} ~ ${data.image}`}
 					className="h-full w-full object-cover object-center opacity-100 transition-opacity duration-300"
 					src={data.type === 'ADT'
 						? // ? `https://external-content.duckduckgo.com/iu/?u=${data.imageUrl!}`
 							`${data.image!}`
 						: `/api/image/${data.id}`}
+					fallback={`https://external-content.duckduckgo.com/iu/?u=${data.imageUrl!}`}
 				/>
 			</div>
 		</a>
@@ -45,7 +48,10 @@
 				<a target="_blank" href={data.url} rel="external">{data.title}</a>
 			</h4>
 			<p class="mb-2 truncate text-xxs text-foreground/50 md:text-xs">
-				{data.description}
+				{description}
+			</p>
+			<p class="-mt-2 mb-2 truncate text-xxs text-foreground/50 md:text-xs">
+				{formatDateToLocal(data.date)}
 			</p>
 		</div>
 	</div>
