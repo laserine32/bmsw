@@ -4,6 +4,9 @@
 	import { cn } from '$lib/utils';
 	import Search from './search.svelte';
 
+	type propsType = 'normal' | 'online';
+	const { navType = 'normal' }: { navType: propsType } = $props();
+
 	let pathname: string = $derived(page.url.pathname);
 
 	type navigationItemType = {
@@ -11,17 +14,27 @@
 		href: string;
 		current: boolean;
 	};
-	let navigation: navigationItemType[] = [
+	let navigationNormal: navigationItemType[] = [
 		{ name: 'Home', href: '/', current: false },
 		{ name: 'Tags', href: '/tags', current: false },
-		{ name: 'Add', href: '/add', current: false },
-		{ name: 'Online', href: '/online', current: false }
+		{ name: 'Add', href: '/add', current: false }
+	];
+	let navigationOnline: navigationItemType[] = [
+		{ name: 'Home', href: '/online', current: false },
+		{ name: 'Random', href: '/online/random', current: false },
+		{ name: 'Search', href: '/online/search', current: false }
 	];
 
+	let navigation = $derived(navType === 'normal' ? navigationNormal : navigationOnline);
 	let isOpen = $state(false);
 
 	function toggleMenu() {
 		isOpen = !isOpen;
+	}
+
+	function splitLink(link: string, tp: propsType): string {
+		const getNum = tp === 'normal' ? 1 : 2;
+		return link.split('/').at(getNum) ?? '';
 	}
 </script>
 
@@ -72,7 +85,8 @@
 					<div class="flex">
 						{#each navigation as item (item.name)}
 							{@const itemcurrent =
-								item.href == pathname || item.href.split('/')[1] == pathname.split('/')[1]}
+								item.href == pathname ||
+								splitLink(item.href, navType) == splitLink(pathname, navType)}
 							<a
 								href={resolve(`${item.href}` as `/`)}
 								aria-current={itemcurrent ? 'page' : undefined}
@@ -89,7 +103,9 @@
 					</div>
 				</div>
 				<div class="hidden py-1.5 sm:ml-6 sm:flex">
-					<Search />
+					{#if navType === 'normal'}
+						<Search />
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -111,7 +127,9 @@
 					{item.name}
 				</a>
 			{/each}
-			<Search />
+			{#if navType === 'normal'}
+				<Search />
+			{/if}
 		</div>
 	</div>
 </nav>

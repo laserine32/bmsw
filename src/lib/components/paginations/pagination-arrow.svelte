@@ -13,7 +13,7 @@
 
 	let className = $derived(
 		cn(
-			'linking flex h-10 w-10 items-center justify-center text-sm border border-dialect rounded-sm',
+			'linking flex size-10 items-center justify-center text-sm border border-dialect rounded-sm',
 			{
 				'pointer-events-none text-muted-foreground': isDisabled,
 				'hover:bg-primary hover:text-primary-foreground': !isDisabled,

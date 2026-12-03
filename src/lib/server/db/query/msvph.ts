@@ -6,9 +6,8 @@ const ITEMS_PER_PAGE = 102;
 
 export type MsvphType = typeof msvph.$inferSelect;
 
-export const getMsvphSearchPagin = async (search: string, page: number = 1) => {
+async function getMsvphSearchBase(search: string, opts: { limit?: number; offset?: number } = {}) {
 	try {
-		const offset = (page - 1) * ITEMS_PER_PAGE;
 		const where = search
 			? or(
 					ilike(msvph.title, `%${search}%`),
@@ -17,7 +16,8 @@ export const getMsvphSearchPagin = async (search: string, page: number = 1) => {
 					ilike(msvph.url, `%${search}%`)
 				)
 			: undefined;
-		return await db
+
+		const q = db
 			.select({
 				id: msvph.id,
 				url: msvph.url,
@@ -31,9 +31,28 @@ export const getMsvphSearchPagin = async (search: string, page: number = 1) => {
 			})
 			.from(msvph)
 			.where(where)
-			.orderBy(desc(msvph.date))
-			.limit(ITEMS_PER_PAGE)
-			.offset(offset);
+			.orderBy(desc(msvph.date));
+
+		return opts.limit !== undefined ? await q.limit(opts.limit).offset(opts.offset ?? 0) : await q;
+	} catch (error) {
+		console.error('[getMsvphSearchBase]', error);
+		throw error;
+	}
+}
+
+export const getMsvphSearchPagin = async (search: string, page: number = 1) => {
+	try {
+		const offset = (page - 1) * ITEMS_PER_PAGE;
+		return getMsvphSearchBase(search, { limit: ITEMS_PER_PAGE, offset });
+	} catch (error) {
+		console.error(error);
+		throw error;
+	}
+};
+
+export const getMsvphSearch = async (search: string) => {
+	try {
+		return getMsvphSearchBase(search);
 	} catch (error) {
 		console.error(error);
 		throw error;
@@ -134,5 +153,23 @@ export const getRandomMsvph = async () => {
 	} catch (error) {
 		console.error(error);
 		throw error;
+	}
+};
+
+export const getMsvph = async (id: string | null) => {
+	if (typeof id !== `string`) return null;
+	try {
+		const [data] = await db
+			.select({
+				id: msvph.id,
+				url: msvph.url
+			})
+			.from(msvph)
+			.where(eq(msvph.id, id))
+			.limit(1);
+		return data;
+	} catch (error) {
+		console.error(error);
+		return null;
 	}
 };

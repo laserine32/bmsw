@@ -9,6 +9,7 @@
 
 	let { data }: { data: PropsType } = $props();
 	let description = $derived(data.description?.replace(data.title!, ''));
+	let hrefurl = $derived(data.type === 'ADT' ? `/redirect?msvph=${data.id}` : data.url);
 </script>
 
 <div
@@ -20,17 +21,14 @@
 		<a
 			target="_blank"
 			class="fade-in transition-opacity duration-200 hover:opacity-70"
-			href={data.url}
+			href={hrefurl}
 			rel="external"
 		>
 			<div class="h-full w-full">
 				<LazyImage
 					alt={`${data.siteName} ~ ${data.image}`}
 					className="h-full w-full object-cover object-center opacity-100 transition-opacity duration-300"
-					src={data.type === 'ADT'
-						? // ? `https://external-content.duckduckgo.com/iu/?u=${data.imageUrl!}`
-							`${data.image!}`
-						: `/api/image/${data.id}`}
+					src={data.type === 'ADT' ? `${data.image!}` : `/api/image/${data.id}`}
 					fallback={`https://external-content.duckduckgo.com/iu/?u=${data.imageUrl!}`}
 				/>
 			</div>
@@ -45,7 +43,7 @@
 				{data.url}
 			</p>
 			<h4 class="truncate text-xs hover:underline md:text-sm">
-				<a target="_blank" href={data.url} rel="external">{data.title}</a>
+				<a target="_blank" href={hrefurl} rel="external">{data.title}</a>
 			</h4>
 			<p class="mb-2 truncate text-xxs text-foreground/50 md:text-xs">
 				{description}

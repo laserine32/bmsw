@@ -2,8 +2,9 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import { cn, generatePagination, type paginationGenerated } from '$lib/utils';
+	import { cn, generatePagination, isMobile, type paginationGenerated } from '$lib/utils';
 	import PaginationArrow from './pagination-arrow.svelte';
+	import FixedPaginationArrow from './fixed-pagination-arrow.svelte';
 
 	interface PaginationProps {
 		totalPages: number;
@@ -27,7 +28,46 @@
 		if (page === '...') return 'middle';
 		return undefined;
 	};
+
+	let isSticky = $state(false);
+	let sentinel: Element;
+
+	$effect(() => {
+		if (!sentinel) return;
+
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				isSticky = !entry.isIntersecting;
+			},
+			{
+				rootMargin: '-1px 0px 0px 0px',
+				threshold: 0
+			}
+		);
+
+		observer.observe(sentinel);
+		return () => observer.disconnect();
+	});
+
+	let showFixedPagination = $derived(isSticky && isMobile());
 </script>
+
+<div bind:this={sentinel} class="invisible h-px" aria-hidden="true"></div>
+
+{#if showFixedPagination}
+	<div class="fixed right-0 bottom-0 left-0 z-10 grid grid-cols-2 transition-shadow duration-200">
+		<FixedPaginationArrow
+			direction="left"
+			href={createPageURL(currentPage - 1)}
+			isDisabled={currentPage <= 1}
+		/>
+		<FixedPaginationArrow
+			direction="right"
+			href={createPageURL(currentPage + 1)}
+			isDisabled={currentPage >= totalPages}
+		/>
+	</div>
+{/if}
 
 <div class="inline-flex">
 	<PaginationArrow
@@ -40,7 +80,7 @@
 			{@const isActive = currentPage == page}
 			{@const position = getPosition(page, idx)}
 			{@const className = cn(
-				'linking flex h-10 w-10 items-center justify-center text-sm border border-dialect',
+				'linking flex size-10 items-center justify-center text-sm border border-dialect',
 				{
 					'rounded-l-sm': position === 'first' || position === 'single',
 					'rounded-r-sm': position === 'last' || position === 'single',

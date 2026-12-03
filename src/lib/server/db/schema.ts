@@ -1,4 +1,15 @@
-import { pgTable, timestamp, text, uniqueIndex, foreignKey, primaryKey } from 'drizzle-orm/pg-core';
+import {
+	pgTable,
+	timestamp,
+	text,
+	uniqueIndex,
+	foreignKey,
+	primaryKey,
+	serial,
+	json,
+	doublePrecision,
+	numeric
+} from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const tags = pgTable(
@@ -68,5 +79,21 @@ export const msvph = pgTable('msvph', {
 	image: text(),
 	date: timestamp({ precision: 3, mode: 'string' })
 		.default(sql`CURRENT_TIMESTAMP`)
+		.notNull(),
+	keywords: json(),
+	directScore: doublePrecision('direct_score'),
+	finalRating: numeric('final_rating', { precision: 3, scale: 2 })
+});
+
+export const msvphHistory = pgTable('msvph_history', {
+	id: serial().primaryKey().notNull(),
+	idBookmark: text('id_bookmark').notNull(),
+	viewAt: timestamp('view_at', { precision: 3, mode: 'string' })
+		.default(sql`CURRENT_TIMESTAMP`)
 		.notNull()
+});
+export const msvphSimilarity = pgTable('msvph_similarity', {
+	msvphId1: text('msvph_id_1').primaryKey().notNull(),
+	msvphId2: text('msvph_id_2').primaryKey().notNull(),
+	similarityScore: doublePrecision('similarity_score')
 });
