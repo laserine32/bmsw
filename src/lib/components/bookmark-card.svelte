@@ -2,14 +2,17 @@
 	import type { BookmarkType } from '$lib/server/db/query/bookmark';
 	import { formatDateToLocal } from '$lib/utils';
 	import LazyImage from './lazy-image.svelte';
+	import RatingStart from './rating-start.svelte';
 
 	type PropsType = BookmarkType & {
 		image?: string | null;
+		finalRating?: string | null;
 	};
 
-	let { data }: { data: PropsType } = $props();
+	let { data, isForHistory = false }: { data: PropsType; isForHistory?: boolean } = $props();
 	let description = $derived(data.description?.replace(data.title!, ''));
 	let hrefurl = $derived(data.type === 'ADT' ? `/redirect?msvph=${data.id}` : data.url);
+	let datelocal = $derived(isForHistory ? data.date : formatDateToLocal(data.date));
 </script>
 
 <div
@@ -48,9 +51,14 @@
 			<p class="mb-2 truncate text-xxs text-foreground/50 md:text-xs">
 				{description}
 			</p>
-			<p class="-mt-2 mb-2 truncate text-xxs text-foreground/50 md:text-xs">
-				{formatDateToLocal(data.date)}
-			</p>
+			<div class="-mt-2 mb-2 flex items-center justify-between">
+				<p class="truncate text-xxs text-foreground/50 md:text-xs">
+					{datelocal}
+				</p>
+				{#if !isForHistory}
+					<RatingStart rating={Number(data.finalRating)} />
+				{/if}
+			</div>
 		</div>
 	</div>
 </div>

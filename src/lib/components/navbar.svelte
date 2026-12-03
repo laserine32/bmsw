@@ -21,8 +21,10 @@
 	];
 	let navigationOnline: navigationItemType[] = [
 		{ name: 'Home', href: '/online', current: false },
+		{ name: 'Favorite', href: '/online/favorite', current: false },
 		{ name: 'Random', href: '/online/random', current: false },
-		{ name: 'Search', href: '/online/search', current: false }
+		{ name: 'Search', href: '/online/search', current: false },
+		{ name: 'History', href: '/online/history', current: false }
 	];
 
 	let navigation = $derived(navType === 'normal' ? navigationNormal : navigationOnline);

@@ -62,8 +62,16 @@ export const getRandomInt = (min: number, max: number): number => {
 	return Math.floor(Math.random() * (max - min + 1)) + min;
 };
 
+export function shiftDateToLocal(date: Date): Date {
+	// getTimezoneOffset() returns minutes behind UTC (e.g., -420 for WIB / UTC+7)
+	const offsetMs = date.getTimezoneOffset() * 60 * 1000;
+	return new Date(date.getTime() - offsetMs);
+}
+
 export function formatStringTimeAgo(dateString: string): string {
-	const unixTimestamp = Math.floor(new Date(dateString).getTime() / 1000);
+	const date = new Date(dateString);
+	const newDate = shiftDateToLocal(date);
+	const unixTimestamp = Math.floor(newDate.getTime() / 1000);
 	return formatUnixTimeAgo(`${unixTimestamp}`);
 }
 
@@ -77,21 +85,19 @@ export function formatUnixTimeAgo(unixTimeStr: string): string {
 	const now = new Date();
 
 	let diffMs = now.getTime() - date.getTime();
-	if (diffMs < 0) diffMs = 0; // Menangani tanggal di masa depan (opsional)
+	if (diffMs < 0) diffMs = 0;
 
-	// Kalkulasi total selisih untuk setiap satuan waktu
 	const diffSeconds = Math.floor(diffMs / 1000);
 	const diffMinutes = Math.floor(diffSeconds / 60);
 	const diffHours = Math.floor(diffMinutes / 60);
 	const diffDays = Math.floor(diffHours / 24);
 	const diffWeeks = Math.floor(diffDays / 7);
-	const diffMonths = Math.floor(diffDays / 30); // Pendekatan 1 bulan = 30 hari
-	const diffYears = Math.floor(diffDays / 365); // Pendekatan 1 tahun = 365 hari
+	const diffMonths = Math.floor(diffDays / 30);
+	const diffYears = Math.floor(diffDays / 365);
 
 	// eslint-disable-next-line no-useless-assignment
 	let timeAgo = '';
 
-	// Evaluasi dari unit terbesar ke terkecil
 	if (diffYears > 0) {
 		timeAgo = `${diffYears} year${diffYears > 1 ? 's' : ''} ago`;
 	} else if (diffMonths > 0) {
@@ -108,10 +114,8 @@ export function formatUnixTimeAgo(unixTimeStr: string): string {
 		timeAgo = 'just now';
 	}
 
-	// Format tanggal (MM/DD/YYYY)
 	const formattedDate = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
 
-	// Jika "just now", bisa diputuskan apakah tetap ingin menampilkan tanggal absolutnya
 	return `${timeAgo} (${formattedDate})`;
 }
 
@@ -135,3 +139,6 @@ export const urlSafeBase64Decode = (encodedText: string) => {
 	}
 	return atob(base64);
 };
+
+export const sleep = (ms: number): Promise<void> =>
+	new Promise((resolve) => setTimeout(resolve, ms));

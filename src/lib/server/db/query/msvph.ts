@@ -27,7 +27,8 @@ async function getMsvphSearchBase(search: string, opts: { limit?: number; offset
 				type: msvph.type,
 				imageUrl: msvph.imageUrl,
 				image: msvph.image,
-				date: msvph.date
+				date: msvph.date,
+				finalRating: msvph.finalRating
 			})
 			.from(msvph)
 			.where(where)
@@ -113,7 +114,8 @@ export const getTagMsvphSearchPagin = async (search: string, page: number = 1) =
 				type: msvph.type,
 				imageUrl: msvph.imageUrl,
 				image: msvph.image,
-				date: msvph.date
+				date: msvph.date,
+				finalRating: msvph.finalRating
 			})
 			.from(msvph)
 			.where(where)
@@ -145,7 +147,8 @@ export const getRandomMsvph = async () => {
 				type: msvph.type,
 				imageUrl: msvph.imageUrl,
 				image: msvph.image,
-				date: msvph.date
+				date: msvph.date,
+				finalRating: msvph.finalRating
 			})
 			.from(msvph)
 			.orderBy(sql`RANDOM()`)
@@ -167,6 +170,34 @@ export const getMsvph = async (id: string | null) => {
 			.from(msvph)
 			.where(eq(msvph.id, id))
 			.limit(1);
+		return data;
+	} catch (error) {
+		console.error(error);
+		return null;
+	}
+};
+
+export const getFavMsvph = async (page: number = 1) => {
+	try {
+		const offset = (page - 1) * ITEMS_PER_PAGE;
+		const data = await db
+			.select({
+				id: msvph.id,
+				url: msvph.url,
+				siteName: msvph.siteName,
+				title: msvph.title,
+				description: msvph.description,
+				type: msvph.type,
+				imageUrl: msvph.imageUrl,
+				image: msvph.image,
+				date: msvph.date,
+				finalRating: msvph.finalRating
+			})
+			.from(msvph)
+			.orderBy(desc(msvph.finalRating))
+			.limit(ITEMS_PER_PAGE)
+			.offset(offset);
+
 		return data;
 	} catch (error) {
 		console.error(error);

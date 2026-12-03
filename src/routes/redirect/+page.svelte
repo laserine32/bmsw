@@ -3,6 +3,16 @@
 	import PyramidLoader from '$lib/components/pyramid-loader.svelte';
 	import StarBackground from '$lib/components/star-background.svelte';
 	import { isMobile } from '$lib/utils';
+	import { onMount } from 'svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	onMount(() => {
+		data.redirectUrl.then((url) => {
+			window.location.replace(url);
+		});
+	});
 </script>
 
 <svelte:head>
