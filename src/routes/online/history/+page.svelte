@@ -16,7 +16,7 @@
 	</div>
 {:then bookmarks}
 	<div class="my-8 grid grid-cols-1 gap-4 md:grid-cols-6 md:gap-6">
-		{#each bookmarks as bookmark (bookmark.id)}
+		{#each bookmarks as bookmark, idx (`${idx}${bookmark.id}`)}
 			<BookmarkCard data={bookmark} isForHistory={true} />
 		{/each}
 	</div>

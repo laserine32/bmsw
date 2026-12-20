@@ -24,7 +24,9 @@
 		{ name: 'Favorite', href: '/online/favorite', current: false },
 		{ name: 'Random', href: '/online/random', current: false },
 		{ name: 'Search', href: '/online/search', current: false },
-		{ name: 'History', href: '/online/history', current: false }
+		{ name: 'History', href: '/online/history', current: false },
+		{ name: 'Artists', href: '/online/artists', current: false },
+		{ name: 'Other', href: '/online/other', current: false }
 	];
 
 	let navigation = $derived(navType === 'normal' ? navigationNormal : navigationOnline);

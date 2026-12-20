@@ -10,10 +10,10 @@ export const load: PageLoad = async ({ url, data }) => {
 	if (browser) {
 		if (urlPage) {
 			// 1. User navigated to a specific page (e.g. ?page=5) -> Save it
-			sessionStorage.setItem(STORAGE_KEY, urlPage);
+			localStorage.setItem(STORAGE_KEY, urlPage);
 		} else {
 			// 2. User returned to "/" with no ?page param -> Check sessionStorage
-			const savedPage = sessionStorage.getItem(STORAGE_KEY);
+			const savedPage = localStorage.getItem(STORAGE_KEY);
 			if (savedPage && savedPage !== '1') {
 				throw redirect(307, `?page=${savedPage}`);
 			}
